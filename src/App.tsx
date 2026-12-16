@@ -39,6 +39,7 @@ export default function App() {
   const [formError, setFormError] = useState('')
   const [authError, setAuthError] = useState('')
   const [authNotice, setAuthNotice] = useState('')
+  const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
 
   const [search, setSearch] = useState('')
@@ -140,6 +141,23 @@ export default function App() {
     setAuthPassword('')
   }
 
+  const signInWithGoogle = async () => {
+    if (!supabase) return
+
+    setAuthError('')
+    setAuthNotice('')
+    setIsGoogleSigningIn(true)
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin }
+    })
+
+    if (error) {
+      setAuthError(`Google sign-in failed: ${error.message}`)
+      setIsGoogleSigningIn(false)
+    }
+  }
+
   const signOut = async () => {
     if (!supabase) return
     setAuthError('')
@@ -238,6 +256,15 @@ export default function App() {
       {showAuth && supabase && !user && (
         <form onSubmit={submitAuth} style={panelStyle}>
           <h2 style={panelTitle}>{authMode === 'signUp' ? 'Create account' : 'Sign in'}</h2>
+          <button
+            type="button"
+            onClick={() => void signInWithGoogle()}
+            disabled={isGoogleSigningIn}
+            style={googleButton}
+          >
+            {isGoogleSigningIn ? 'Connecting to Google…' : 'Continue with Google'}
+          </button>
+          <div style={{ color: '#94a3b8', fontSize: '0.8rem', textAlign: 'center' }}>or use email</div>
           <input
             required
             type="email"
@@ -345,6 +372,7 @@ const btnPrimary: React.CSSProperties = { background: '#38bdf8', color: '#0f172a
 const btnSecondary: React.CSSProperties = { background: '#334155', color: '#e2e8f0', border: 'none', borderRadius: 8, padding: '8px 14px', fontWeight: 600, cursor: 'pointer' }
 const panelStyle: React.CSSProperties = { background: '#1e293b', padding: 12, borderRadius: 10, marginBottom: 14, display: 'grid', gap: 8 }
 const panelTitle: React.CSSProperties = { margin: '0 0 4px', fontSize: '1rem' }
+const googleButton: React.CSSProperties = { background: '#fff', color: '#1f2937', border: '1px solid #cbd5e1', borderRadius: 8, padding: '9px 14px', fontWeight: 700, cursor: 'pointer' }
 const errorBox: React.CSSProperties = { background: '#7f1d1d', color: '#fecaca', padding: 10, borderRadius: 8, fontSize: '0.86rem' }
 const noticeBox: React.CSSProperties = { background: '#064e3b', color: '#a7f3d0', padding: 10, borderRadius: 8, fontSize: '0.86rem' }
 const deleteButton: React.CSSProperties = { background: 'none', border: 'none', color: '#64748b', fontSize: '0.75rem', cursor: 'pointer' }
